@@ -43,8 +43,13 @@ namespace HBE {
 		void release(Handle handle) {
 			if (!valid(handle))
 				return;
-			handles[index(handle)] += VERSION_INCREMENT;
+			handles[index(handle)] += VERSION_INCREMENT; // an odd version marks a released index
 			free_handles_indices.push_back(index(handle));
+		}
+
+		// HBE_NULL_HANDLE when the index is released
+		Handle liveHandle(uint32_t index) {
+			return version(handles[index]) & 1 ? HBE_NULL_HANDLE : handles[index];
 		}
 
 		bool valid(Handle handle) {
@@ -58,8 +63,9 @@ namespace HBE {
 
 		Handle create() {
 			if (!free_handles_indices.empty()) {
-				Handle handle = handles[free_handles_indices[free_handles_indices.size() - 1]];
+				Handle &handle = handles[free_handles_indices[free_handles_indices.size() - 1]];
 				free_handles_indices.resize(free_handles_indices.size() - 1);
+				handle += VERSION_INCREMENT;
 				return handle;
 			}
 			Handle handle = 0;

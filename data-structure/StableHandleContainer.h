@@ -46,36 +46,13 @@ namespace HBE {
 			return handle_provider.valid(handle);
 		}
 
-		class Iterator {
-			StableHandleContainer *container;
-			Handle index;
-
-		public:
-			Iterator(StableHandleContainer *c, size_t i)
-					: container(c), index(i) {
+		// function(Handle, T&) on each live entry; it may release entries (they stay in place)
+		template<typename Function>
+		void forEach(Function function) {
+			for (uint32_t index = 0; index < handle_provider.size(); ++index) {
+				const Handle handle = handle_provider.liveHandle(index);
+				if (handle != HBE_NULL_HANDLE) function(handle, m_stable_data[index]);
 			}
-
-			Iterator &operator++() {
-				++index;
-				return *this;
-			}
-
-			bool operator!=(const Iterator &other) const {
-				return index != other.index;
-			}
-
-			T &operator*() {
-				return container->m_stable_data[index];
-			}
-		};
-
-
-		Iterator begin() {
-			return Iterator(this, 0);
-		}
-
-		Iterator end() {
-			return Iterator(this, handle_provider.size());
 		}
 	};
 }
