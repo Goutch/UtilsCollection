@@ -31,6 +31,9 @@ namespace HBE {
 		}
 
 		RawVector &operator=(RawVector &&other) noexcept {
+			if (this == &other)
+				return *this;
+			delete[] m_data;
 			m_data = other.m_data;
 			m_count = other.m_count;
 			m_capacity = other.m_capacity;
